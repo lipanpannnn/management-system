@@ -1,283 +1,296 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { Expand, Fold } from '@element-plus/icons-vue'
+import { Expand, Fold, HomeFilled, UserFilled, ArrowDown, Key } from '@element-plus/icons-vue'
+
 const route = useRoute()
-const activeMenu = ref(route.path)
+const activeMenu = ref(route.path || '/')
 const isCollapse = ref(false)
-// 监听路由变化
+const openKeys = ref([])
+
+// 根据路由设置激活项与展开父项
 watch(route, (to) => {
- activeMenu.value = to.path
+  activeMenu.value = to.path || '/'
+  // 用户管理相关页面展开菜单
+  if (to.path.includes('/user') || to.path.includes('/element-demo')) {
+    openKeys.value = ['user-manage']
+  } else {
+    openKeys.value = []
+  }
 }, { immediate: true })
-// 切换菜单折叠状态
+
+// 用于在 collapse 状态变化时强制 menu 重新渲染
+const menuKey = computed(() => `${activeMenu.value}-${isCollapse.value ? 'c' : 'o'}`)
+
 const toggleCollapse = () => {
- isCollapse.value = !isCollapse.value
+  isCollapse.value = !isCollapse.value
 }
 </script>
+
 <template>
- <el-container class="layout-container">
- <el-header class="layout-header">
- <div class="header-content">
- <div class="logo">
- <el-icon @click="toggleCollapse" class="collapse-icon">
- <component :is="isCollapse ? Expand : Fold" />
- </el-icon>
- <h2 v-show="!isCollapse">管理系统</h2>
- </div>
- <div class="header-right">
- <el-dropdown>
- <span class="el-dropdown-link">
- <el-avatar size="small" src="https://cube.elemecdn.com/3/7
-c/3ea6beec64369c2642b92c6726f1epng.png" />
- <span class="username">管理员</span>
- <el-icon class="el-icon--right">
- <arrow-down />
- </el-icon>
- </span>
- <template #dropdown>
- <el-dropdown-menu>
- <el-dropdown-item>个⼈信息</el-dropdown-item>
- <el-dropdown-item>退出登录</el-dropdown-item>
- </el-dropdown-menu>
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-35
-36
-37
-38
-39
-40
-41
-42
-43
-44
-Vue
-26
- </template>
- </el-dropdown>
- </div>
- </div>
- </el-header>
- <el-container>
- <el-aside
- class="layout-aside"
- :class="{ 'collapsed': isCollapse }"
- :width="isCollapse ? '64px' : '250px'"
- >
- <el-menu
- :default-active="activeMenu"
- class="el-menu-vertical-demo"
- router
- background-color="#304156"
- text-color="#bfcbd9"
- active-text-color="#409eff"
- :collapse="isCollapse"
- :collapse-transition="false"
- >
- <el-menu-item index="/home">
- <el-icon>
- <HomeFilled />
- </el-icon>
- <template #title>
- <span>⾸⻚</span>
- </template>
- </el-menu-item>
- <el-sub-menu index="/user-manage">
- <template #title>
- <el-icon>
- <UserFilled />
- </el-icon>
- <span>⽤户管理</span>
- </template>
- <el-menu-item index="/user">⽤户信息</el-menu-item>
- <el-menu-item index="/demo1">示例代码</el-menu-item>
- </el-sub-menu>
- </el-menu>
- </el-aside>
- <el-container>
- <el-main class="layout-main">
- <router-view />
- </el-main>
- <el-footer class="layout-footer">
- <div class="footer-content">
- © 2025 管理系统 - 专注于提供优秀的管理体验
-4546
-47
-48
-49
-50
-51
-52
-53
-54
-55
-56
-57
-58
-59
-60
-61
-62
-63
-64
-65
-66
-67
-68
-69
-70
-71
-72
-73
-74
-75
-76
-77
-78
-79
-80
-81
-82
-83
-84
-85
-86
-87
-88
-89
-90
-91
-92
-27
- </div>
- </el-footer>
- </el-container>
- </el-container>
- </el-container>
+  <el-container class="layout-container">
+    <el-header class="layout-header">
+      <div class="header-content">
+        <div class="logo">
+          <el-icon @click="toggleCollapse" class="collapse-icon">
+            <component :is="isCollapse ? Expand : Fold" />
+          </el-icon>
+          <img class="brand-logo" src="https://element-plus.org/images/element-plus-logo.svg" alt="logo" />
+          <h2 v-show="!isCollapse" class="brand-title">管理系统</h2>
+        </div>
+
+        <div class="header-right">
+          <el-dropdown>
+            <span class="el-dropdown-link">
+              <el-avatar size="small" src="https://i.pravatar.cc/150?img=3" />
+              <span v-show="!isCollapse" class="username">管理员</span>
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item>个人信息</el-dropdown-item>
+                <el-dropdown-item>退出登录</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+      </div>
+    </el-header>
+
+    <el-container style="height: calc(100vh - 60px);">
+      <el-aside
+        class="layout-aside"
+        :class="{ 'el-aside--collapse': isCollapse }"
+        :width="isCollapse ? '64px' : '250px'"
+      >
+        <el-menu
+          :key="menuKey"
+          :default-active="activeMenu"
+          :default-openeds="openKeys"
+          class="el-menu-vertical-demo"
+          background-color="#304156"
+          text-color="#bfcbd9"
+          active-text-color="#409eff"
+          :collapse="isCollapse"
+          :collapse-transition="false"
+          :unique-opened="true"
+          router
+        >
+          <!-- 首页 -->
+          <el-menu-item index="/">
+            <el-icon><HomeFilled /></el-icon>
+            <template #title><span>首页</span></template>
+          </el-menu-item>
+
+          <!-- 用户管理子菜单 -->
+          <el-sub-menu index="user-manage">
+            <template #title>
+              <el-icon><UserFilled /></el-icon>
+              <span>用户管理</span>
+            </template>
+
+            <!-- 用户信息 -->
+            <el-menu-item index="/user-manage">
+              <span>用户信息</span>
+            </el-menu-item>
+
+            <!-- 示例代码 -->
+            <el-menu-item index="/element-demo">
+              <span>示例代码</span>
+            </el-menu-item>
+          </el-sub-menu>
+
+          <!-- 角色管理 -->
+          <el-menu-item index="/role-manage">
+            <el-icon><Key /></el-icon>
+            <template #title><span>角色管理</span></template>
+          </el-menu-item>
+        </el-menu>
+      </el-aside>
+
+      <el-container>
+        <el-main class="layout-main">
+          <router-view />
+        </el-main>
+
+        <el-footer class="layout-footer">
+          <div class="footer-content">© 2025 管理系统 - 专注于提供优秀的管理体验</div>
+        </el-footer>
+      </el-container>
+    </el-container>
+  </el-container>
 </template>
+
 <style scoped>
+/* 整页铺满 */
 .layout-container {
- height: 100vh;
- border: none;
+  height: 100vh;
+  border: none;
+  margin: 0;
+  padding: 0;
 }
+
+/* 头部 */
 .layout-header {
- height: 60px;
- background-color: #ffffff;
- box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
- padding: 0 20px;
- z-index: 1000;
+  height: 60px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  padding: 0;
+  z-index: 1000;
 }
+
 .header-content {
- display: flex;
- justify-content: space-between;
- align-items: center;
- height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  padding: 0 20px;
 }
+
 .logo {
- display: flex;
- align-items: center;
- gap: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
+
+.brand-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.brand-title {
+  color: #409eff;
+  margin: 0;
+  font-weight: 600;
+  font-size: 18px;
+}
+
 .collapse-icon {
- font-size: 20px;
- cursor: pointer;
- color: #409eff;
+  font-size: 20px;
+  cursor: pointer;
+  color: #409eff;
+  transition: color 0.3s;
 }
-.logo h2 {
- color: #409eff;
- margin: 0;
- font-weight: 600;
+
+.collapse-icon:hover {
+  color: #337ecc;
 }
+
+/* 右上头像 */
 .header-right {
- display: flex;
-
- align-items: center;
+  display: flex;
+  align-items: center;
 }
+
 .el-dropdown-link {
- cursor: pointer;
- color: #333;
- display: flex;
- align-items: center;
- gap: 8px;
+  cursor: pointer;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.3s;
 }
+
+.el-dropdown-link:hover {
+  color: #409eff;
+}
+
+/* 侧栏 */
 .layout-aside {
- background-color: #304156;
- transition: width 0.3s ease;
- height: calc(100vh - 60px);
+  background-color: #304156;
+  transition: width 0.3s ease;
+  height: 100%;
+  overflow: hidden;
 }
-.layout-aside:not(.el-aside--collapse) {
- width: 250px;
-}
+
 .el-aside--collapse {
- width: 64px;
+  width: 64px !important;
 }
+
+.layout-aside:not(.el-aside--collapse) {
+  width: 250px !important;
+}
+
+/* 菜单 */
 .el-menu-vertical-demo {
- width: 100%;
- border: none;
+  width: 100%;
+  border: none;
+  height: 100%;
 }
+
+.el-menu-vertical-demo:not(.el-menu--collapse) {
+  width: 250px;
+}
+
+/* 主体与页脚 */
 .layout-main {
- background-color: #f0f2f5;
- padding: 20px;
- overflow: auto;
+  background-color: #f0f2f5;
+  padding: 20px;
+  overflow: auto;
+  min-height: calc(100vh - 110px);
 }
+
 .layout-footer {
- height: 50px;
- background-color: #ffffff;
- border-top: 1px solid #eee;
- padding: 0 20px;
+  height: 50px;
+  background-color: #ffffff;
+  border-top: 1px solid #eee;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
 }
+
 .footer-content {
- height: 100%;
- display: flex;
- align-items: center;
- justify-content: center;
-
- color: #888;
- font-size: 14px;
+  width: 100%;
+  text-align: center;
+  color: #888;
+  font-size: 14px;
 }
+
+/* 细节 */
 .username {
- margin-left: 5px;
+  margin-left: 8px;
+  font-size: 14px;
 }
-/* 响应式设计 */
-@media screen and (max-width: 768px) {
- .layout-aside {
- width: 60px;
- }
 
- .logo h2 {
- font-size: 16px;
- }
+.el-icon--right {
+  margin-left: 4px;
+}
+
+/* 响应式 */
+@media screen and (max-width: 768px) {
+  .layout-aside {
+    width: 60px !important;
+  }
+
+  .brand-title {
+    font-size: 16px;
+  }
+
+  .header-content {
+    padding: 0 12px;
+  }
+
+  .layout-main {
+    padding: 12px;
+  }
+}
+
+/* 滚动条样式 */
+.layout-main::-webkit-scrollbar {
+  width: 6px;
+}
+
+.layout-main::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.layout-main::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.layout-main::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
 </style>

@@ -1,35 +1,49 @@
+/* main.css - Element Plus项目专用 */
 @import './base.css';
-/*
+
+/* 1. 全局变量（覆盖Element默认变量） */
+:root {
+  /* Element Plus主题色覆盖 */
+  --el-color-primary: #409eff;
+  --el-color-success: #67c23a;
+  --el-border-radius-base: 6px;
+
+  /* 自定义扩展 */
+  --app-bg-color: #f5f7fa;
+  --app-text-color: #303133;
+}
+
+/* 2. 全局背景 */
+body {
+  background-color: var(--app-bg-color);
+  color: var(--app-text-color);
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* 3. 应用容器 */
 #app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
-}*/
-
-a,
-.green {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
+  min-height: 100vh;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
+/* 4. 自定义Element组件样式 */
+.el-button {
+  font-weight: 600;
 }
 
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
+.el-table {
+  --el-table-border-color: #e0e0e0;
+}
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+/* 5. 工具类（更实用） */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
